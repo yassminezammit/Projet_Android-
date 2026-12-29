@@ -9,8 +9,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
+    private val mainScope = MainScope()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -38,7 +41,10 @@ class LoginActivity : AppCompatActivity() {
     private fun loginSuccess(responseCode: Int, response: LoginResponse?) {
         runOnUiThread {
             if (responseCode == 200 && response != null) {
-                Toast.makeText(this, "Connexion réussie", Toast.LENGTH_SHORT).show()
+                mainScope.launch {
+                    TokenStorage(this@LoginActivity).write(response.token)
+                    Toast.makeText(this@LoginActivity, "Connexion réussie", Toast.LENGTH_SHORT).show()
+                }
             } else {
                 Toast.makeText(this, "Identifiant ou mot de passe incorrect", Toast.LENGTH_SHORT).show()
             }
