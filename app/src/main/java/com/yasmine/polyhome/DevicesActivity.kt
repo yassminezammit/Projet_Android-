@@ -80,11 +80,23 @@ class DevicesActivity : AppCompatActivity() {
     }
 
     private fun showCommands(device: Device) {
-        val commands = device.availableCommands.toTypedArray()
+        val commands = device.availableCommands
+        val names = commands.map { getCommandName(it) }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle(device.id)
-            .setItems(commands) { _, position -> sendCommand(device, commands[position]) }
+            .setItems(names) { _, position -> sendCommand(device, commands[position]) }
             .show()
+    }
+
+    private fun getCommandName(command: String): String {
+        return when (command) {
+            "OPEN" -> "Ouvrir"
+            "CLOSE" -> "Fermer"
+            "STOP" -> "Arrêter"
+            "TURN ON" -> "Allumer"
+            "TURN OFF" -> "Éteindre"
+            else -> command
+        }
     }
 
     private fun sendCommand(device: Device, command: String) {
