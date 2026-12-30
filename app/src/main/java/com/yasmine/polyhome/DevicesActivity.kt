@@ -108,4 +108,34 @@ class DevicesActivity : AppCompatActivity() {
             }
         }
     }
+    fun showAllCommands(view: View) {
+        val names = arrayOf("Tout ouvrir", "Tout fermer", "Tout allumer", "Tout éteindre")
+        val commands = listOf("OPEN", "CLOSE", "TURN ON", "TURN OFF")
+        AlertDialog.Builder(this)
+            .setTitle("Tout piloter")
+            .setItems(names) { _, position -> sendToAll(commands[position]) }
+            .show()
+    }
+
+    private fun sendToAll(command: String) {
+        mainScope.launch {
+            val token = TokenStorage(this@DevicesActivity).read()
+            for (device in devices) {
+                if (device.availableCommands.contains(command)) {
+                    val url = "https://polyhome.lesmoulinsdudev.com/api/houses/$houseId/devices/" + Uri.encode(device.id) + "/command"
+                    Api().post<Command>(url, Command(command), ::allSuccess, token)
+                }
+            }
+            delay(3000)
+            loadDevices()
+        }
+    }
+
+    private fun allSuccess(responseCode: Int) {
+        if (responseCode != 200) {
+            runOnUiThread {
+                Toast.makeText(this, "Erreur du serveur : " + responseCode, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 }
