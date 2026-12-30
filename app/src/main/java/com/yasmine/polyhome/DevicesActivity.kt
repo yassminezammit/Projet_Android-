@@ -12,10 +12,17 @@ import androidx.core.view.WindowInsetsCompat
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Spinner
 
 class DevicesActivity : AppCompatActivity() {
     private val mainScope = MainScope()
     private var houseId = 0
+    private var devices: List<Device> = emptyList()
+    private val typeNames = listOf("Tous", "Lumières", "Volets", "Garage")
+    private val types = listOf("", "light", "rolling shutter", "garage door")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,6 +34,7 @@ class DevicesActivity : AppCompatActivity() {
             insets
         }
         houseId = intent.getIntExtra("houseId", 0)
+        initSpinner()
         loadDevices()
     }
 
@@ -40,14 +48,34 @@ class DevicesActivity : AppCompatActivity() {
     private fun devicesSuccess(responseCode: Int, response: Devices?) {
         runOnUiThread {
             if (responseCode == 200 && response != null) {
-                val list = findViewById<ListView>(R.id.lstDevices)
-                list.adapter = DeviceAdapter(this, response.devices)
-                list.setOnItemClickListener { _, _, position, _ ->
-                    showCommands(response.devices[position])
-                }
+                devices = response.devices
+                showDevices()
             } else {
                 Toast.makeText(this, "Erreur du serveur : " + responseCode, Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    private fun initSpinner() {
+        val spinner = findViewById<Spinner>(R.id.spnType)
+        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, typeNames)
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                showDevices()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+            }
+        }
+    }
+
+    private fun showDevices() {
+        val type = types[findViewById<Spinner>(R.id.spnType).selectedItemPosition]
+        val filtered = devices.filter { type == "" || it.type == type }
+        val list = findViewById<ListView>(R.id.lstDevices)
+        list.adapter = DeviceAdapter(this, filtered)
+        list.setOnItemClickListener { _, _, position, _ ->
+            showCommands(filtered[position])
         }
     }
 
