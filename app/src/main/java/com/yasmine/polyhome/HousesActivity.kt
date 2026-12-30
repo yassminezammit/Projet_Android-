@@ -1,5 +1,6 @@
 package com.yasmine.polyhome
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.ListView
 import android.widget.Toast
@@ -36,6 +37,11 @@ class HousesActivity : AppCompatActivity() {
         runOnUiThread {
             if (responseCode == 200 && houses != null) {
                 findViewById<ListView>(R.id.lstHouses).adapter = HouseAdapter(this, houses)
+                findViewById<ListView>(R.id.lstHouses).setOnItemClickListener { _, _, position, _ ->
+                    val intent = Intent(this, DevicesActivity::class.java)
+                    intent.putExtra("houseId", houses[position].houseId)
+                    startActivity(intent)
+                }
             } else {
                 Toast.makeText(this, "Erreur du serveur : " + responseCode, Toast.LENGTH_SHORT).show()
             }
