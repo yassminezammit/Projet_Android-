@@ -1,6 +1,7 @@
 package com.yasmine.polyhome
 
 import android.os.Bundle
+import android.widget.ListView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -35,7 +36,7 @@ class DevicesActivity : AppCompatActivity() {
     private fun devicesSuccess(responseCode: Int, response: Devices?) {
         runOnUiThread {
             if (responseCode == 200 && response != null) {
-                Toast.makeText(this, "Nombre de périphériques : " + response.devices.size, Toast.LENGTH_SHORT).show()
+                findViewById<ListView>(R.id.lstDevices).adapter = DeviceAdapter(this, response.devices)
             } else {
                 Toast.makeText(this, "Erreur du serveur : " + responseCode, Toast.LENGTH_SHORT).show()
             }
