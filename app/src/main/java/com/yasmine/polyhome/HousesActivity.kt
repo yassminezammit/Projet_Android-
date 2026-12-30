@@ -1,12 +1,17 @@
 package com.yasmine.polyhome
 
 import android.os.Bundle
+import android.widget.ListView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 
 class HousesActivity : AppCompatActivity() {
+    private val mainScope = MainScope()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -16,5 +21,25 @@ class HousesActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        loadHouses()
+
+
     }
+    private fun loadHouses() {
+        mainScope.launch {
+            val token = TokenStorage(this@HousesActivity).read()
+            Api().get<List<House>>("https://polyhome.lesmoulinsdudev.com/api/houses", ::housesSuccess, token)
+        }
+    }
+
+    private fun housesSuccess(responseCode: Int, houses: List<House>?) {
+        runOnUiThread {
+            if (responseCode == 200 && houses != null) {
+                findViewById<ListView>(R.id.lstHouses).adapter = HouseAdapter(this, houses)
+            } else {
+                Toast.makeText(this, "Erreur du serveur : " + responseCode, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
 }
