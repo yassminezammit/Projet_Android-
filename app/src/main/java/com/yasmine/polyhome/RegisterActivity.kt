@@ -37,6 +37,8 @@ class RegisterActivity : AppCompatActivity() {
             finish()
         } else if (responseCode == 409) {
             showMessage("Cet identifiant est déjà utilisé")
+        } else if (responseCode == 0) {
+            showMessage("Pas de connexion Internet")
         } else {
             showMessage("Erreur du serveur : $responseCode")
         }

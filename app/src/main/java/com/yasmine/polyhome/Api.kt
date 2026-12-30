@@ -1,5 +1,5 @@
 package com.yasmine.polyhome
-
+import java.io.IOException
 
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -50,8 +50,19 @@ class Api {
         securityToken: String? = null)
     {
         CoroutineScope(Dispatchers.IO).launch {
-            val connection = prepareConnection<K>(path, method, data, securityToken);
-            val responseCode = connection.responseCode;
+            val connection: HttpURLConnection;
+            val responseCode: Int;
+
+            try {
+                connection = prepareConnection<K>(path, method, data, securityToken);
+                responseCode = connection.responseCode;
+            }
+            catch(e: IOException)
+            {
+                // Pas de connexion Internet
+                onSuccess(0, null);
+                return@launch;
+            }
 
             if (responseCode == 200)
             {
@@ -73,8 +84,19 @@ class Api {
         securityToken: String? = null)
     {
         CoroutineScope(Dispatchers.IO).launch {
-            val connection = prepareConnection<K>(path, method, data, securityToken);
-            val responseCode = connection.responseCode;
+            val connection: HttpURLConnection;
+            val responseCode: Int;
+
+            try {
+                connection = prepareConnection<K>(path, method, data, securityToken);
+                responseCode = connection.responseCode;
+            }
+            catch(e: IOException)
+            {
+                // Pas de connexion Internet
+                onSuccess(0);
+                return@launch;
+            }
 
             onSuccess(responseCode);
         }

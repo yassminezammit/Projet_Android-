@@ -54,8 +54,12 @@ class LoginActivity : AppCompatActivity() {
                     startActivity(Intent(this@LoginActivity, HousesActivity::class.java))
                     finish()
                 }
-            } else {
+            } else if (responseCode == 0) {
+                Toast.makeText(this, "Pas de connexion Internet", Toast.LENGTH_SHORT).show()
+            } else if (responseCode == 400 || responseCode == 401 || responseCode == 404) {
                 Toast.makeText(this, "Identifiant ou mot de passe incorrect", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Erreur du serveur : " + responseCode, Toast.LENGTH_SHORT).show()
             }
         }
     }

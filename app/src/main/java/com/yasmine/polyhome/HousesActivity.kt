@@ -43,6 +43,12 @@ class HousesActivity : AppCompatActivity() {
                     intent.putExtra("houseId", houses[position].houseId)
                     startActivity(intent)
                 }
+            } else if (responseCode == 0) {
+                Toast.makeText(this, "Pas de connexion Internet", Toast.LENGTH_SHORT).show()
+            } else if (responseCode == 403) {
+                // Le token n'est plus valable : on revient à la connexion
+                Toast.makeText(this, "Reconnectez-vous", Toast.LENGTH_SHORT).show()
+                logout(findViewById(R.id.btnLogout))
             } else {
                 Toast.makeText(this, "Erreur du serveur : " + responseCode, Toast.LENGTH_SHORT).show()
             }

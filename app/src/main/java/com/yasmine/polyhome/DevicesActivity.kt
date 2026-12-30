@@ -21,6 +21,7 @@ class DevicesActivity : AppCompatActivity() {
     private val mainScope = MainScope()
     private var houseId = 0
     private var devices: List<Device> = emptyList()
+    private var errorShown = false
     private val typeNames = listOf("Tous", "Lumières", "Volets", "Garage")
     private val types = listOf("", "light", "rolling shutter", "garage door")
 
@@ -35,6 +36,11 @@ class DevicesActivity : AppCompatActivity() {
         }
         houseId = intent.getIntExtra("houseId", 0)
         initSpinner()
+    }
+
+    // Recharge la liste à chaque retour sur l'écran
+    override fun onResume() {
+        super.onResume()
         loadDevices()
     }
 
@@ -50,6 +56,10 @@ class DevicesActivity : AppCompatActivity() {
             if (responseCode == 200 && response != null) {
                 devices = response.devices
                 showDevices()
+            } else if (responseCode == 0) {
+                Toast.makeText(this, "Pas de connexion Internet", Toast.LENGTH_SHORT).show()
+            } else if (responseCode == 500) {
+                Toast.makeText(this, "Ouvrez la maison dans un navigateur", Toast.LENGTH_LONG).show()
             } else {
                 Toast.makeText(this, "Erreur du serveur : " + responseCode, Toast.LENGTH_SHORT).show()
             }
@@ -115,6 +125,8 @@ class DevicesActivity : AppCompatActivity() {
                     delay(2000)
                     loadDevices()
                 }
+            } else if (responseCode == 0) {
+                Toast.makeText(this, "Pas de connexion Internet", Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(this, "Erreur du serveur : " + responseCode, Toast.LENGTH_SHORT).show()
             }
@@ -130,6 +142,7 @@ class DevicesActivity : AppCompatActivity() {
     }
 
     private fun sendToAll(command: String) {
+        errorShown = false
         mainScope.launch {
             val token = TokenStorage(this@DevicesActivity).read()
             for (device in devices) {
@@ -144,9 +157,11 @@ class DevicesActivity : AppCompatActivity() {
     }
 
     private fun allSuccess(responseCode: Int) {
-        if (responseCode != 200) {
-            runOnUiThread {
-                Toast.makeText(this, "Erreur du serveur : " + responseCode, Toast.LENGTH_SHORT).show()
+        runOnUiThread {
+            // Un seul message, même si plusieurs commandes échouent
+            if (responseCode != 200 && !errorShown) {
+                errorShown = true
+                Toast.makeText(this, "Certaines commandes ont échoué", Toast.LENGTH_SHORT).show()
             }
         }
     }
