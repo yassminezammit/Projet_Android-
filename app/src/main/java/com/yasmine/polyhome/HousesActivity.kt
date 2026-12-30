@@ -2,6 +2,7 @@ package com.yasmine.polyhome
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.ListView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -45,6 +46,13 @@ class HousesActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(this, "Erreur du serveur : " + responseCode, Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+    fun logout(view: View) {
+        mainScope.launch {
+            TokenStorage(this@HousesActivity).write("")
+            startActivity(Intent(this@HousesActivity, LoginActivity::class.java))
+            finish()
         }
     }
 

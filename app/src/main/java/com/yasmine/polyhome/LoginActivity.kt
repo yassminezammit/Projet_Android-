@@ -23,6 +23,13 @@ class LoginActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        mainScope.launch {
+            val token = TokenStorage(this@LoginActivity).read()
+            if (!token.isNullOrEmpty()) {
+                startActivity(Intent(this@LoginActivity, HousesActivity::class.java))
+                finish()
+            }
+        }
     }
 
     // Ouvre l'écran de création de compte
@@ -45,6 +52,7 @@ class LoginActivity : AppCompatActivity() {
                     TokenStorage(this@LoginActivity).write(response.token)
                     Toast.makeText(this@LoginActivity, "Connexion réussie", Toast.LENGTH_SHORT).show()
                     startActivity(Intent(this@LoginActivity, HousesActivity::class.java))
+                    finish()
                 }
             } else {
                 Toast.makeText(this, "Identifiant ou mot de passe incorrect", Toast.LENGTH_SHORT).show()
