@@ -44,6 +44,7 @@ class LoginActivity : AppCompatActivity() {
                 mainScope.launch {
                     TokenStorage(this@LoginActivity).write(response.token)
                     Toast.makeText(this@LoginActivity, "Connexion réussie", Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(this@LoginActivity, HousesActivity::class.java))
                 }
             } else {
                 Toast.makeText(this, "Identifiant ou mot de passe incorrect", Toast.LENGTH_SHORT).show()
